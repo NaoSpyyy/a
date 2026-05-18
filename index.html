@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O5-6 // FTE INTEGRATION REQUEST</title>
+
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html,body{
+    width:100%;
+    height:100%;
+    background:#000;
+    overflow:hidden;
+    font-family:'VT323', monospace;
+}
+
+/* CRT */
+
+.crt-container{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:#000;
+    overflow:hidden;
+    animation:tvZoom .3s ease-out forwards;
+    transform:scale(.8);
+    filter:blur(2px);
+}
+
+@keyframes tvZoom{
+    0%{
+        transform:scale(.8) translateY(-20px);
+        filter:blur(10px) brightness(2);
+    }
+    50%{
+        transform:scale(1.02) translateY(2px);
+        filter:blur(1px) brightness(1.5);
+    }
+    100%{
+        transform:scale(1) translateY(0);
+        filter:blur(0) brightness(1);
+    }
+}
+
+.crt-screen{
+    position:relative;
+    width:100%;
+    height:100%;
+    background:#000;
+    overflow:hidden;
+    border-radius:50% / 20px;
+    box-shadow:
+        inset 0 0 100px rgba(0,0,0,.8),
+        inset 0 0 50px rgba(255,0,0,.03);
+}
+
+/* VHS */
+
+.scanlines{
+    position:absolute;
+    inset:0;
+    background:repeating-linear-gradient(
+        0deg,
+        rgba(0,0,0,.5),
+        rgba(0,0,0,.5) 2px,
+        transparent 2px,
+        transparent 4px
+    );
+    z-index:50;
+    pointer-events:none;
+    animation:scanlineMove .08s linear infinite;
+}
+
+@keyframes scanlineMove{
+    from{transform:translateY(0);}
+    to{transform:translateY(4px);}
+}
+
+.vhs-noise{
+    position:absolute;
+    top:-50%;
+    left:-50%;
+    width:200%;
+    height:200%;
+    z-index:51;
+    opacity:.08;
+    pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    animation:noiseAnim .1s steps(2) infinite;
+}
+
+@keyframes noiseAnim{
+    0%,100%{transform:translate(0,0);}
+    50%{transform:translate(-1%,1%);}
+}
+
+.vignette{
+    position:absolute;
+    inset:0;
+    background:radial-gradient(
+        ellipse at center,
+        transparent 50%,
+        rgba(0,0,0,.6) 90%,
+        rgba(0,0,0,.9) 100%
+    );
+    z-index:53;
+    pointer-events:none;
+}
+
+/* STANDBY */
+
+.standby-screen{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    background:#000;
+    z-index:100;
+}
+
+.cursor{
+    color:#FFD700;
+    font-size:4rem;
+    animation:blink .5s infinite;
+    text-shadow:0 0 20px rgba(255,215,0,.9);
+}
+
+@keyframes blink{
+    0%,50%{opacity:1;}
+    51%,100%{opacity:0;}
+}
+
+.hint{
+    margin-top:20px;
+    color:#FF4444;
+    letter-spacing:3px;
+    opacity:.6;
+}
+
+/* BOOT */
+
+.boot-container{
+    position:absolute;
+    inset:0;
+    padding:40px 60px;
+    overflow-y:auto;
+    opacity:0;
+    visibility:hidden;
+    z-index:120;
+}
+
+.boot-container.active{
+    opacity:1;
+    visibility:visible;
+}
+
+.boot-text{
+    color:#FFD700;
+    font-size:1.15rem;
+    line-height:1.4;
+    white-space:pre-wrap;
+    font-family:'Share Tech Mono', monospace;
+}
+
+.boot-line{
+    margin:2px 0;
+    opacity:0;
+    animation:typeLine .01s forwards;
+}
+
+@keyframes typeLine{
+    to{opacity:1;}
+}
+
+.yellow{color:#FFD700;}
+.red{
+    color:#FF4444;
+    text-shadow:0 0 12px rgba(255,68,68,.8);
+}
+.orange{color:#FF8800;}
+.dim{color:#8c6d00;}
+
+/* DOCUMENT */
+
+.document-screen{
+    position:absolute;
+    inset:0;
+    padding:40px 60px 100px;
+    overflow-y:auto;
+    opacity:0;
+    visibility:hidden;
+    z-index:150;
+}
+
+.document-screen.active{
+    opacity:1;
+    visibility:visible;
+}
+
+.doc-content{
+    max-width:950px;
+    margin:auto;
+    color:#FFD700;
+    opacity:0;
+    transition:opacity .5s;
+}
+
+.doc-content.visible{
+    opacity:1;
+}
+
+.doc-header{
+    text-align:center;
+    border-bottom:2px solid #FFD700;
+    padding-bottom:25px;
+    margin-bottom:35px;
+}
+
+.doc-header h1{
+    font-size:1.8rem;
+    letter-spacing:5px;
+    margin-bottom:10px;
+    text-shadow:0 0 20px rgba(255,215,0,.8);
+}
+
+.subtitle{
+    color:#FF4444;
+    letter-spacing:3px;
+}
+
+.doc-meta{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    border:2px solid #FFD700;
+    padding:20px;
+    background:rgba(255,215,0,.05);
+    margin-bottom:40px;
+    font-family:'Share Tech Mono', monospace;
+}
+
+.doc-meta span{
+    display:block;
+    margin:6px 0;
+}
+
+.doc-body{
+    font-size:1.22rem;
+    line-height:1.9;
+    text-align:justify;
+}
+
+.doc-body p{
+    margin-bottom:22px;
+    text-indent:40px;
+    opacity:0;
+    transition:opacity .15s;
+}
+
+.doc-body p.visible{
+    opacity:1;
+}
+
+.doc-body p:first-child{
+    text-indent:0;
+}
+
+.highlight{
+    color:#FFD700;
+    font-weight:bold;
+    text-shadow:0 0 12px rgba(255,215,0,.7);
+}
+
+.red-highlight{
+    color:#FF4444;
+    font-weight:bold;
+    text-shadow:0 0 12px rgba(255,68,68,.8);
+}
+
+.divider{
+    text-align:center;
+    margin:35px 0;
+    letter-spacing:15px;
+    opacity:0;
+    color:#FF4444;
+    transition:opacity .15s;
+}
+
+.divider.visible{
+    opacity:.8;
+}
+
+.signature{
+    margin-top:50px;
+    text-align:right;
+    border-top:2px solid #FFD700;
+    padding-top:30px;
+    opacity:0;
+    transition:opacity .3s;
+}
+
+.signature.visible{
+    opacity:1;
+}
+
+.signature .name{
+    font-size:1.6rem;
+    color:#FFD700;
+    text-shadow:
+        0 0 20px rgba(255,215,0,1),
+        0 0 40px rgba(255,68,68,.4);
+}
+
+.signature .title{
+    color:#FF4444;
+    margin-top:8px;
+}
+
+.footer-note{
+    margin-top:40px;
+    padding:20px;
+    border:2px dashed #FFD700;
+    background:rgba(255,215,0,.05);
+    text-align:center;
+    font-size:.9rem;
+    opacity:0;
+    transition:opacity .2s;
+}
+
+.footer-note.visible{
+    opacity:1;
+}
+
+/* STATUS */
+
+.status-bar{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    border-top:2px solid #FFD700;
+    background:rgba(0,0,0,.95);
+    padding:12px 40px;
+    display:flex;
+    justify-content:space-between;
+    color:#FFD700;
+    z-index:999;
+    font-size:.9rem;
+    font-family:'Share Tech Mono', monospace;
+}
+
+/* SCROLL */
+
+::-webkit-scrollbar{
+    width:8px;
+}
+
+::-webkit-scrollbar-track{
+    background:#000;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#FFD700;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:768px){
+
+    .boot-container,
+    .document-screen{
+        padding:25px;
+    }
+
+    .doc-body{
+        font-size:1rem;
+    }
+
+    .status-bar{
+        font-size:.75rem;
+        padding:8px 15px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="crt-container">
+
+<div class="crt-screen">
+
+<div class="scanlines"></div>
+<div class="vhs-noise"></div>
+<div class="vignette"></div>
+
+<!-- STANDBY -->
+
+<div class="standby-screen" id="standby">
+    <div class="cursor">_</div>
+    <div class="hint">[ PRESS ANY KEY TO INITIALIZE ]</div>
+</div>
+
+<!-- BOOT -->
+
+<div class="boot-container" id="bootContainer">
+    <div class="boot-text" id="bootText"></div>
+</div>
+
+<!-- DOCUMENT -->
+
+<div class="document-screen" id="documentScreen">
+
+<div class="doc-content" id="docContent">
+
+<div class="doc-header">
+    <h1>FTE INTEGRATION REQUEST</h1>
+    <div class="subtitle">SITE-02 // STATIONARY TASK FORCE RECOMMENDATION</div>
+</div>
+
+<div class="doc-meta">
+
+<div>
+<span>HOST: <span class="highlight">[redacted.]</span></span>
+<span>TARGET: <span class="highlight">ADMINISTRAÇÃO / FTE</span></span>
+<span>UNIT: <span class="highlight">SERIAL DESIGNATION "J"</span></span>
+</div>
+
+<div style="text-align:right;">
+<span>STATUS: <span class="red-highlight">URGENT</span></span>
+<span>CLASS: <span class="red-highlight">RESTRICTED</span></span>
+<span>FILE: <span class="highlight">FTE-J-002</span></span>
+</div>
+
+</div>
+
+<div class="doc-body">
+
+<p>[DOCUMENTO HOSPEDADO POR ____________</p>
+
+<p>A recomendação referente à integração parcial de Serial Designation “J” junto às estruturas operacionais da FTE continua em andamento e deverá ser tratada como prioridade administrativa moderada.</p>
+
+<p>A ideia de utilizar a unidade em operações de resposta armada já vinha sendo considerada por mim há algum tempo. A implementação, entretanto, foi adiada devido a questões operacionais internas, reorganizações administrativas e outros problemas irritantes que normalmente acompanham este site <span class="red-highlight">;)</span></p>
+
+<div class="divider">◆ ◆ ◆</div>
+
+<p>Após os incidentes recentes, a necessidade da integração tornou-se relativamente óbvia.</p>
+
+<p>A unidade demonstrou eficiência prática superior à de agentes convencionais em múltiplos cenários de combate e contenção.</p>
+
+<p>Os registros incluem:</p>
+
+<p>• Neutralização de múltiplos descartáveis hostis durante eventos internos.</p>
+
+<p>• Eliminação de entidade anômala militarizada após falha crítica de contenção, situação na qual equipes MTF presentes não conseguiram estabilizar o incidente rapidamente.</p>
+
+<p>• Neutralização confirmada de dois membros da Insurgência do Caos durante a invasão mais recente ao Site-02, incluindo um invasor armado que tentou executar pesquisadores dentro de uma sala do Departamento Científico. A intervenção imediata da unidade impediu perdas adicionais de pessoal científico.</p>
+
+<div class="divider">◆ ◆ ◆</div>
+
+<p>Além disso, a unidade apresenta características operacionais significativamente superiores às de um soldado humano convencional:</p>
+
+<p>• Ausência de fadiga biológica comum.</p>
+
+<p>• Alta resistência estrutural contra impacto e dano moderado.</p>
+
+<p>• Capacidade de continuar operando após danos que incapacitariam agentes comuns.</p>
+
+<p>• Velocidade de reação acima do padrão humano.</p>
+
+<p>• Eficiência elevada em combate aproximado.</p>
+
+<p>• Adaptação rápida a ameaças variáveis.</p>
+
+<p>• Capacidade de operar simultaneamente em funções científicas e combate sem redução significativa de desempenho.</p>
+
+<div class="divider">◆ ◆ ◆</div>
+
+<p>Também vale mencionar que a unidade atualmente apresenta níveis elevados de estresse operacional acumulado devido à quantidade de problemas que precisa envolvendo o Departamento Científico.</p>
+
+<p>Permitir sua atuação parcial junto à FTE provavelmente seria uma forma relativamente eficiente de reduzir parte dessa instabilidade.</p>
+
+<p>Ou, no mínimo, um passatempo produtivo <span class="red-highlight">;)</span></p>
+
+<div class="divider">◆ ◆ ◆</div>
+
+<p>Também reforço o pedido de acomodação estrutural e futura implementação das unidades Serial Designation “N” e Serial Designation “V” dentro do Site-02.</p>
+
+<p>As duas unidades deverão chegar posteriormente ao local e, após avaliação operacional adequada, também poderão ser integradas às estruturas internas do site conforme necessário.</p>
+
+<p>A recomendação atual não remove a autoridade de “J” dentro do Departamento Científico.</p>
+
+<p>Apenas expande sua utilidade operacional para funções nas quais ela aparentemente já está atuando mesmo sem autorização formal.</p>
+
+<div class="divider">◆ ◆ ◆</div>
+
+<p class="red-highlight" style="text-indent:0; text-align:center; font-size:1.4rem;">
+Quero este processo resolvido rapidamente.
+</p>
+
+<p class="red-highlight" style="text-indent:0; text-align:center; font-size:1.25rem;">
+Sem atrasos desnecessários.
+</p>
+
+<div class="signature">
+    <div class="name">[redacted.] :3</div>
+    <div class="title">// ABSOLUTE SOLVER INSTANCE //</div>
+</div>
+
+<div class="footer-note">
+[DOCUMENTO AUTENTICADO PELO [redacted.]]
+</div>
+
+</div>
+</div>
+</div>
+
+<div class="status-bar">
+<div>HOST: ____ | SOLVER_PROTOCOL: ACTIVE</div>
+<div>FILE_ID: FTE-J-002</div>
+</div>
+
+</div>
+</div>
+
+<audio id="bootAudio" preload="auto">
+<source src="sompc.MP3" type="audio/mpeg">
+</audio>
+
+<script>
+
+const bootSequence = [
+
+{ text:"INITIALIZING SYSTEM...", color:"yellow", delay:60 },
+
+{ text:"", delay:20 },
+
+{ text:"BIOS DATE 05/18/26 16:41:00 VER 3.0.2", color:"dim", delay:30 },
+
+{ text:"CPU: SOLVER_CORE_X86_64 @ 4.20GHz", color:"yellow", delay:40 },
+
+{ text:"MEMORY: 131072K RAM", color:"yellow", delay:60 },
+
+{ text:"", delay:20 },
+
+{ text:"LOADING FTE PROTOCOLS...", color:"yellow", delay:80 },
+
+{ text:"AUTHORIZATION: [redacted.]", color:"red", delay:70 },
+
+{ text:"", delay:20 },
+
+{ text:"UNIT DETECTED: SERIAL DESIGNATION 'J'", color:"yellow", delay:60 },
+
+{ text:"STATUS: OPERATIONAL", color:"yellow", delay:50 },
+
+{ text:"COMBAT EFFICIENCY: ABOVE HUMAN STANDARD", color:"red", delay:80 },
+
+{ text:"", delay:15 },
+
+{ text:"_", color:"red", delay:70 },
+
+{ text:"MTF FAILURE RECORD: ARCHIVED", color:"orange", delay:80 },
+
+{ text:"", delay:20 },
+
+{ text:"REQUESTING FTE INTEGRATION...", color:"yellow", delay:90 },
+
+{ text:"PROCESSING...", color:"yellow", delay:120 },
+
+{ text:"unknow PRIORITY DETECTED", color:"red", delay:100 }
+
+];
+
+let started = false;
+
+function powerOn(){
+
+    if(started) return;
+
+    started = true;
+
+    document.getElementById("bootAudio").play().catch(()=>{});
+
+    setTimeout(()=>{
+
+        document.getElementById("standby").style.display="none";
+
+        document.getElementById("bootContainer").classList.add("active");
+
+        startBoot();
+
+    },3000);
+}
+
+function startBoot(){
+
+    const container = document.getElementById("bootText");
+
+    const bootContainer = document.getElementById("bootContainer");
+
+    let i = 0;
+
+    function next(){
+
+        if(i >= bootSequence.length){
+
+            setTimeout(showDocument,600);
+
+            return;
+        }
+
+        const line = bootSequence[i];
+
+        const div = document.createElement("div");
+
+        div.className = `boot-line ${line.color || "yellow"}`;
+
+        div.textContent = line.text;
+
+        container.appendChild(div);
+
+        bootContainer.scrollTop = bootContainer.scrollHeight;
+
+        i++;
+
+        setTimeout(next, line.delay);
+    }
+
+    next();
+}
+
+function showDocument(){
+
+    document.getElementById("bootContainer").style.display="none";
+
+    const doc = document.getElementById("documentScreen");
+
+    doc.classList.add("active");
+
+    const content = document.getElementById("docContent");
+
+    content.classList.add("visible");
+
+    const elements = document.querySelectorAll(".doc-body p, .divider, .signature, .footer-note");
+
+    elements.forEach((el,index)=>{
+
+        setTimeout(()=>{
+
+            el.classList.add("visible");
+
+        }, index * 90);
+
+    });
+}
+
+document.addEventListener("keydown", powerOn);
+document.addEventListener("click", powerOn);
+document.addEventListener("touchstart", powerOn);
+
+</script>
+
+</body>
+</html>
